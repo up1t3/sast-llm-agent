@@ -1,0 +1,39 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables
+.env
+!.env.example
+
+# Reports & artifacts
+reports/
+*.sarif
+*.gguf
+
+# Cache directories
+.cache/
+cache/results.db
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+server.log.roo/  
+test-target/  
+cache/  
+.env  

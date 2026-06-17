@@ -1,0 +1,60 @@
+# CWE → OWASP Top 10 (2021) Mapping Configuration
+# Used by post-processor to classify vulnerabilities.
+
+mappings:
+  # A01: Broken Access Control
+  - cwe_ids: [CWE-284, CWE-638, CWE-732, CWE-862]
+    owasp_category: "A01:2021-Broken_Access_Control"
+    base_severity: HIGH
+
+  # A02: Cryptographic Failures
+  - cwe_ids: [CWE-327, CWE-328, CWE-916, CWE-319]
+    owasp_category: "A02:2021-Cryptographic_Failures"
+    base_severity: HIGH
+
+  # A03: Injection
+  - cwe_ids: [CWE-89, CWE-79, CWE-502, CWE-94, CWE-400]
+    owasp_category: "A03:2021-Injection"
+    base_severity: CRITICAL
+
+  # A04: Insecure Design
+  - cwe_ids: [CWE-686, CWE-921, CWE-922]
+    owasp_category: "A04:2021-Insecure_Design"
+    base_severity: MEDIUM
+
+  # A05: Security Misconfiguration
+  - cwe_ids: [CWE-16, CWE-200, CWE-643, CWE-942]
+    owasp_category: "A05:2021-Security_Misconfiguration"
+    base_severity: MEDIUM
+
+  # A06: Vulnerable and Outdated Components
+  - cwe_ids: [CWE-1104, CWE-201]
+    owasp_category: "A06:2021-Vulnerable_Components"
+    base_severity: LOW
+
+  # A07: Identification and Authentication Failures
+  - cwe_ids: [CWE-287, CWE-306, CWE-392, CWE-521]
+    owasp_category: "A07:2021-Auth_Failures"
+    base_severity: HIGH
+
+  # A08: Software and Data Integrity Failures
+  - cwe_ids: [CWE-426, CWE-503, CWE-944]
+    owasp_category: "A08:2021-Integrity_Failures"
+    base_severity: HIGH
+
+  # A09: Logging and Monitoring Failures
+  - cwe_ids: [CWE-778, CWE-532, CWE-541]
+    owasp_category: "A09:2021-Logging_Failures"
+    base_severity: LOW
+
+  # A10: Server-Side Request Forgery (SSRF)
+  - cwe_ids: [CWE-918, CWE-441]
+    owasp_category: "A10:2021-SSRF"
+    base_severity: HIGH
+
+# Severity scoring weights (multiplied by confidence)
+severity_weights:
+  CRITICAL: 9.5
+  HIGH: 8.0
+  MEDIUM: 6.0
+  LOW: 4.0

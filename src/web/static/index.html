@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234f8cff'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>S</text></svg>">
+<title>SAST LLM Agent</title>
+<style>
+:root{--bg0:#0f1117;--bg1:#1a1d27;--bg2:#242836;--acc:#4f8cff;--acc2:#3a7aff;--dng:#ff4757;--wrn:#ffa502;--suc:#2ed573;--tx0:#e4e6eb;--tx1:#9da3b4;--brd:#2d3142}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg0);color:var(--tx0);min-height:100vh}
+.hdr{background:var(--bg1);border-bottom:1px solid var(--brd);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--acc),var(--suc));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.badge{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg2);border-radius:20px;font-size:12px;color:var(--tx1)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--suc);animation:p 2s infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.5}}
+.wrap{max-width:1400px;margin:0 auto;padding:20px;display:grid;grid-template-columns:380px 1fr;gap:20px}
+.panel{background:var(--bg1);border:1px solid var(--brd);border-radius:12px;padding:18px}
+.ptitle{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:12px;color:var(--tx1);margin-bottom:5px;font-weight:500}
+.fi{width:100%;padding:9px 11px;background:var(--bg2);border:1px solid var(--brd);border-radius:8px;color:var(--tx0);font-size:13px}
+.fi:focus{outline:none;border-color:var(--acc)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.bp{background:var(--acc);color:#fff}.bp:hover{background:var(--acc2)}.bp:disabled{opacity:.5;cursor:not-allowed}
+.bs{background:var(--bg2);color:var(--tx0);border:1px solid var(--brd)}.bs:hover{background:var(--brd)}
+.cb{display:flex;align-items:center;gap:8px}.cb input{width:18px;height:18px;accent-color:var(--acc)}
+.rp{min-height:600px}
+.spin{width:40px;height:40px;border:4px solid var(--brd);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--bg2);border:1px solid var(--brd);border-radius:8px;padding:14px;text-align:center}
+.sv{font-size:24px;font-weight:700;margin-bottom:2px}
+.sl{font-size:11px;color:var(--tx1);text-transform:uppercase}
+.sC .sv{color:var(--dng)}.sH .sv{color:var(--wrn)}.sM .sv{color:#ffd700}.sL .sv{color:var(--suc)}
+.vl{display:flex;flex-direction:column;gap:8px}
+.vi{background:var(--bg2);border:1px solid var(--brd);border-radius:8px;padding:13px;cursor:pointer;transition:.2s}
+.vi:hover{border-color:var(--acc);transform:translateX(3px)}
+.vh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.vt{display:flex;align-items:center;gap:8px;font-weight:600}
+.sb{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase}
+.sCRITICAL{background:rgba(255,71,87,.2);color:var(--dng)}.sHIGH{background:rgba(255,165,2,.2);color:var(--wrn)}.sMEDIUM{background:rgba(255,215,0,.2);color:#ffd700}.sLOW{background:rgba(46,213,115,.2);color:var(--suc)}
+.vm{font-size:11px;color:var(--tx1);display:flex;gap:14px;flex-wrap:wrap}
+.vd{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--brd);font-size:12px;line-height:1.6}
+.vi.exp .vd{display:block}
+.dl{font-weight:600;color:var(--tx1);text-transform:uppercase;font-size:10px;margin-bottom:3px}
+.es{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;color:var(--tx1)}
+.es-icon{font-size:48px;margin-bottom:12px;opacity:.3}
+</style>
+</head>
+<body>
+<div class="hdr">
+<div class="logo"><div class="logo-icon">S</div><span>SAST LLM Agent</span></div>
+<div class="badge"><div class="dot"></div><span>System Ready</span></div>
+</div>
+<div class="wrap">
+<div class="panel">
+<div class="ptitle">Scan Configuration</div>
+<div class="fg"><label class="fl">LLM API URL</label><input class="fi" id="apiUrl" value="http://127.0.0.1:8000/v1"></div>
+<div class="fg"><label class="fl">Source Directory</label><input class="fi" id="srcPath" value="./test-target"></div>
+<div class="fr">
+<div class="fg"><label class="fl">Confidence (0-1)</label><input class="fi" id="conf" type="number" min="0.1" max="1.0" step="0.1" value="0.7"></div>
+<div class="fg"><label class="fl">Concurrency</label><input class="fi" id="conc" type="number" min="1" max="16" value="4"></div>
+</div>
+<div class="fr">
+<div class="fg"><label class="fl">Max Chunk Size</label><input class="fi" id="chunkSz" type="number" value="3500"></div>
+<div class="fg cb" style="align-self:end;margin-bottom:14px"><input type="checkbox" id="cache" checked><label for="cache" class="fl" style="margin:0">Cache</label></div>
+</div>
+<button class="btn bp" id="startBtn" onclick="startScan()">Start Scan</button>
+<div style="height:8px"></div>
+<button class="btn bs" onclick="checkModels()">Check LLM Models</button>
+<div id="modelList" style="margin-top:8px;font-size:11px;color:var(--tx1)"></div>
+<div style="margin-top:16px;padding:12px;background:var(--bg2);border-radius:8px;border:1px solid var(--brd)">
+<div style="font-size:12px;font-weight:600;margin-bottom:6px;color:var(--acc)">How to scan a repository:</div>
+<div style="font-size:11px;color:var(--tx1);line-height:1.6">
+1. Clone or copy the repo to a local folder (e.g. <code style="color:var(--suc)">./my-project</code>)<br>
+2. Enter the path in "Source Directory" above<br>
+3. Set "LLM API URL" to your LM Studio server<br>
+4. Adjust Confidence (0.5=broad, 0.9=strict)<br>
+5. Set Concurrency to 4-6 for faster scanning<br>
+6. Enable Cache for repeat scans (same code = instant)<br>
+7. Click "Start Scan" - results appear in real-time<br>
+8. Download SARIF report for CI/CD integration
+</div>
+</div>
+</div>
+<div class="panel rp">
+<div class="ptitle">Scan Results <span id="scanInfo" style="font-size:11px;color:var(--tx1);font-weight:400;margin-left:auto"></span></div>
+<div id="results">
+<div class="es"><div class="es-icon">&#128737;</div><p>Configure settings and start a scan to see results here.</p></div>
+</div>
+</div>
+</div>
+<script>
+let pollTimer=null;
+async function startScan(){
+const btn=document.getElementById('startBtn');
+btn.disabled=true;btn.textContent='Starting...';
+const config={
+api_url:document.getElementById('apiUrl').value,
+source_path:document.getElementById('srcPath').value,
+confidence_threshold:parseFloat(document.getElementById('conf').value),
+concurrency:parseInt(document.getElementById('conc').value),
+max_chunk_size:parseInt(document.getElementById('chunkSz').value),
+cache_enabled:document.getElementById('cache').checked
+};
+document.getElementById('results').innerHTML='<div class="spin"></div><p style="text-align:center;color:var(--tx1)">Initializing scan...</p>';
+try{
+const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
+const d=await r.json();
+if(!r.ok)throw new Error(d.detail||'Failed to start scan');
+btn.textContent='Scanning...';
+document.getElementById('scanInfo').textContent='Scan ID: '+d.scan_id;
+pollStatus(d.scan_id);
+}catch(e){
+document.getElementById('results').innerHTML='<div class="es"><div class="es-icon">&#9888;&#65039;</div><p style="color:var(--dng)">'+e.message+'</p></div>';
+btn.disabled=false;btn.textContent='Start Scan';
+}
+}
+async function pollStatus(scanId){
+if(pollTimer)clearInterval(pollTimer);
+var failCount=0;
+pollTimer=setInterval(async()=>{
+try{
+const r=await fetch('/api/scan/'+scanId);
+const d=await r.json();
+failCount=0; // Reset fail counter on success
+if(d.status==='completed'){
+clearInterval(pollTimer);renderResults(scanId,d.results);
+document.getElementById('startBtn').disabled=false;
+document.getElementById('startBtn').textContent='Start Scan';
+}else if(d.status==='failed'){
+clearInterval(pollTimer);
+var errHTML='<div class="es"><div class="es-icon" style="color:var(--dng)">&#10060;</div>';
+errHTML+='<p style="color:var(--dng);font-weight:600;margin-bottom:8px">Scan Failed</p>';
+errHTML+='<p style="font-size:12px;color:var(--tx1);max-width:500px">'+d.error+'</p>';
+errHTML+='<button class="btn bp" style="width:auto;padding:8px 20px;margin-top:12px" onclick="document.getElementById(\'startBtn\').disabled=false;document.getElementById(\'startBtn\').textContent=\'Start Scan\'">Try Again</button>';
+errHTML+='</div>';
+document.getElementById('results').innerHTML=errHTML;
+document.getElementById('startBtn').disabled=false;
+document.getElementById('startBtn').textContent='Start Scan';
+}else{
+var p=d.progress||{};
+var pct=p.total>0?Math.round(p.processed/p.total*100):0;
+var logMsg=p.log||d.status;
+var html='<div class="spin"></div>';
+html+='<div style="text-align:center;color:var(--tx0);margin-bottom:12px;font-size:14px;font-weight:600">'+logMsg+'</div>';
+if(p.total>0){
+html+='<div style="background:var(--bg2);border-radius:8px;height:24px;overflow:hidden;margin:0 auto;max-width:400px;border:1px solid var(--brd)">';
+html+='<div style="background:var(--acc);height:100%;width:'+pct+'%;transition:width .5s;border-radius:8px"></div></div>';
+html+='<div style="text-align:center;color:var(--tx1);margin-top:8px;font-size:12px">'+p.processed+' / '+p.total+' chunks ('+pct+'%) - '+p.findings+' findings</div>';
+}
+html+='<div style="text-align:center;color:var(--tx1);margin-top:12px;font-size:11px;opacity:0.7">Large projects may take 10-30+ minutes. Do not close this tab.</div>';
+document.getElementById('results').innerHTML=html;
+}
+}catch(e){
+failCount++;
+console.error('Poll error ('+failCount+'):',e);
+if(failCount>=3){
+clearInterval(pollTimer);
+var lostHTML='<div class="es"><div class="es-icon" style="color:var(--wrn)">&#9888;&#65039;</div>';
+lostHTML+='<p style="color:var(--wrn);font-weight:600;margin-bottom:8px">Connection Lost</p>';
+lostHTML+='<p style="font-size:12px;color:var(--tx1);max-width:500px;margin-bottom:12px">The server may have crashed under heavy load. This happens with very large projects (1000+ files).</p>';
+lostHTML+='<p style="font-size:11px;color:var(--tx1);margin-bottom:12px">Scan ID was: '+scanId+'</p>';
+lostHTML+='<button class="btn bp" style="width:auto;padding:8px 20px" onclick="document.getElementById(\'startBtn\').disabled=false;document.getElementById(\'startBtn\').textContent=\'Start Scan\'">Start New Scan</button>';
+lostHTML+='</div>';
+document.getElementById('results').innerHTML=lostHTML;
+document.getElementById('startBtn').disabled=false;
+document.getElementById('startBtn').textContent='Start Scan';
+}
+}
+},3000);
+}
+function renderResults(scanId,results){
+if(!results||results.length===0){
+document.getElementById('results').innerHTML='<div class="es"><div class="es-icon">&#9989;</div><p>No vulnerabilities found! Code looks secure.</p></div>';
+return;
+}
+const counts={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+results.forEach(v=>{if(counts[v.severity]!==undefined)counts[v.severity]++;});
+const sorted=[...results].sort((a,b)=>{const sev={CRITICAL:4,HIGH:3,MEDIUM:2,LOW:1};return(sev[b.severity]||0)-(sev[a.severity]||0)||b.confidence-a.confidence;});
+let html='<div class="sg">';
+html+='<div class="sc sC"><div class="sv">'+counts.CRITICAL+'</div><div class="sl">Critical</div></div>';
+html+='<div class="sc sH"><div class="sv">'+counts.HIGH+'</div><div class="sl">High</div></div>';
+html+='<div class="sc sM"><div class="sv">'+counts.MEDIUM+'</div><div class="sl">Medium</div></div>';
+html+='<div class="sc sL"><div class="sv">'+counts.LOW+'</div><div class="sl">Low</div></div>';
+html+='</div>';
+html+='<div style="display:flex;gap:8px;margin-bottom:14px">';
+html+='<button class="btn bs" style="width:auto;padding:8px 16px" onclick="downloadSarif(\''+scanId+'\')">SARIF</button>';
+html+='<div style="margin-left:auto;align-self:center;font-size:12px;color:var(--tx1)">'+results.length+' findings</div>';
+html+='</div>';
+html+='<div class="vl">';
+sorted.forEach((v,i)=>{
+const sevClass='s'+v.severity;
+const fp=v.file_path||'unknown';
+const fn=fp.split('/').pop();
+html+='<div class="vi" onclick="this.classList.toggle(\'exp\')">';
+html+='<div class="vh"><div class="vt"><span class="sb '+sevClass+'">'+v.severity+'</span>'+v.cwe_id+'</div>';
+html+='<span style="font-size:11px;color:var(--tx1)">'+Math.round(v.confidence*100)+'%</span></div>';
+html+='<div class="vm"><span>'+fn+'</span><span>Lines '+v.line_start+'-'+v.line_end+'</span><span>'+v.owasp_category.replace(/_/g,' ')+'</span></div>';
+html+='<div class="vd">';
+html+='<div class="dl">File Path</div><div style="margin-bottom:8px">'+fp+'</div>';
+if(v.details){html+='<div class="dl">Details</div><div style="margin-bottom:8px">'+v.details+'</div>';}
+if(v.reasoning){html+='<div class="dl">LLM Reasoning</div><div style="margin-bottom:8px;color:var(--tx1)">'+v.reasoning+'</div>';}
+html+='<div class="dl">Remediation</div><div style="color:var(--suc)">'+v.remediation+'</div>';
+html+='</div></div>';
+});
+html+='</div>';
+document.getElementById('results').innerHTML=html;
+}
+async function downloadSarif(scanId){
+window.location.href='/api/scan/'+scanId+'/sarif';
+}
+async function checkModels(){
+const url=document.getElementById('apiUrl').value.replace(/\/v1$/,'')+'/v1';
+document.getElementById('modelList').innerHTML='Checking...';
+try{
+const r=await fetch('/api/models?api_url='+encodeURIComponent(url));
+const d=await r.json();
+if(d.models&&d.models.length>0){
+document.getElementById('modelList').innerHTML='OK: '+d.models.length+' models available';
+}else{
+document.getElementById('modelList').innerHTML='No models loaded';
+}
+}catch(e){
+document.getElementById('modelList').innerHTML='Cannot connect to LLM server';
+}
+}
+checkModels();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+stages:
+  - security
+
+sast-local:
+  stage: security
+  image: python:3.11-slim
+  timeout: 30m
+  variables:
+    THREADS: 8
+    NGL: 35
+    CTX: 12288
+    TEMP: "0.1"
+
+  script:
+    # Install system dependencies
+    - apt-get update && apt-get install -y curl jq
+
+    # Download llama.cpp server (LM Studio parity)
+    - curl -L -o llama-server \
+        https://github.com/ggerganov/llama.cpp/releases/download/b4326/llama-server-cublas-Linux-x64
+    - chmod +x llama-server
+
+    # Cache & download model
+    - mkdir -p /cache/models
+    - test -f /cache/models/model.gguf || \
+        curl -L -o /cache/models/model.gguf \
+        https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-q4_k_m.gguf
+
+    # Start LLM server
+    - ./llama-server \
+        -m /cache/models/model.gguf \
+        -ngl $NGL \
+        -c $CTX \
+        -t $THREADS \
+        --temp $TEMP \
+        --port 1234 &
+
+    # Wait for server readiness
+    - until curl -s http://localhost:1234/v1/models | jq -e '.data | length > 0'; do sleep 2; done
+    - echo "✅ LLM server is ready"
+
+    # Install Python dependencies
+    - pip install --no-cache-dir -r requirements.txt
+
+    # Run SAST scan
+    - python -m src.main \
+        --api http://localhost:1234/v1 \
+        --src $CI_PROJECT_DIR \
+        --out gl-sast-report.json \
+        --confidence 0.7 \
+        --concurrency 6
+
+  artifacts:
+    when: always
+    reports:
+      sast: gl-sast-report.json
+    paths:
+      - gl-sast-report.json
+
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"

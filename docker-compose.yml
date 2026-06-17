@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  sast-agent:
+    build: .
+    container_name: sast_agent
+    volumes:
+      - .:/app
+      - ./reports:/app/reports
+    environment:
+      - LM_STUDIO_API_URL=http://host.docker.internal:1234/v1
+      - CONFIDENCE_THRESHOLD=0.7
+      - CONCURRENCY=4
+      - SCAN_TIMEOUT=60
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["--api", "${LM_STUDIO_API_URL:-http://host.docker.internal:1234/v1}", "--src", "./test-target", "--out", "./reports/report.sarif"]

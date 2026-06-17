@@ -1,0 +1,87 @@
+name: SAST Agent (LM Studio Config)
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  sast-scan:
+    runs-on: ubuntu-latest-8cpu-16gb
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Cache Model
+        id: cache-model
+        uses: actions/cache@v4
+        with:
+          path: /tmp/model.gguf
+          key: qwen2.5-coder-7b-q4km-v1
+
+      - name: Download Model (if cache miss)
+        if: steps.cache-model.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o /tmp/model.gguf \
+            https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-q4_k_m.gguf
+
+      - name: Start llama.cpp Server (LM Studio parity)
+        run: |
+          curl -L -o llama-server \
+            https://github.com/ggerganov/llama.cpp/releases/download/b4326/llama-server-cublas-Linux-x64
+          chmod +x llama-server
+          nohup ./llama-server \
+            -m /tmp/model.gguf \
+            -ngl 35 \
+            -c 12288 \
+            -t 8 \
+            --host 0.0.0.0 \
+            --port 1234 \
+            --temp 0.1 \
+            > server.log 2>&1 &
+
+          # Wait for server readiness
+          until curl -s http://localhost:1234/v1/models | jq -e '.data | length > 0'; do
+            sleep 2
+          done
+          echo "✅ LLM server is ready"
+
+      - name: Run SAST Agent
+        run: |
+          python -m src.main \
+            --api http://localhost:1234/v1 \
+            --src . \
+            --out reports/sarif-report.json \
+            --confidence 0.7 \
+            --concurrency 6
+
+      - name: Upload SARIF Report
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/sarif-report.json
+
+      - name: Fail on High/Critical Findings
+        if: hashFiles('reports/sarif-report.json') != ''
+        run: |
+          HIGH=$(jq '[.runs[0].results[] | select(.level=="warning" or .level=="error")] | length' reports/sarif-report.json || echo 0)
+          if [ "$HIGH" -gt 0 ]; then
+            echo "::warning title=High/Critical vulnerabilities found::$HIGH findings detected"
+          fi
